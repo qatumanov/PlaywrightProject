@@ -1,4 +1,4 @@
-#!/home/sergeyt/SeleniumProject/venv/bin/python3
+#!/home/sergeyt/PlaywrightProject/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys

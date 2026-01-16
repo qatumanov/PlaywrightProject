@@ -1,26 +1,43 @@
 import pytest
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
+from playwright.sync_api import sync_playwright
+from config.config import Config
+from pages.login import LoginPage
 
 
 @pytest.fixture()
-def browse():
-    print("Start test - create driver")
-    options = Options()
-    options.add_argument("--incognito")
-    options.add_experimental_option("prefs", {
-        "credentials_enable_service": False,
-        "profile.password_manager_enabled": False,
-        "profile.password_manager_leak_detection": False,
-        "detach": True
-    })
-    service = Service()
-    url = "https://www.saucedemo.com/"
-    driver = webdriver.Chrome(options=options, service=service)
-    driver.get(url)
+def page():
+    """Фикстура для создания Playwright page с переходом на страницу логина"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=Config.HEADLESS)
+        context = browser.new_context()
+        page = context.new_page()
+        page.set_default_timeout(Config.DEFAULT_TIMEOUT)
 
-    yield driver
+        # Переход на страницу тестирования
+        page.goto(Config.BASE_URL)
 
-    driver.quit()
-    print("Finish test - driver quit")
+        yield page
+
+        context.close()
+        browser.close()
+
+
+@pytest.fixture()
+def authenticated_page(page):
+    """Фикстура для авторизованного пользователя"""
+    login_page = LoginPage(page)
+    login_page.authorization()
+    yield page
+
+
+@pytest.fixture()
+def browser_context():
+    """Фикстура для создания контекста браузера (для множественных страниц)"""
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=Config.HEADLESS)
+        context = browser.new_context()
+
+        yield context
+
+        context.close()
+        browser.close()

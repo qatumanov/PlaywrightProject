@@ -1,37 +1,35 @@
-import time
+import os
 import datetime
+import logging
+from playwright.sync_api import Page, expect
+
+logger = logging.getLogger(__name__)
 
 
 class BasePage:
-    def __init__(self, driver):
-        self.driver = driver
+    def __init__(self, page: Page):
+        self.page = page
 
-    @classmethod
-    def save_screenshot(cls, driver, user):
-        timestamp = time.strftime("%Y%m%d_%H%M%S")
-        screenshot_name = f"screenshots/{user}_{timestamp}.png"
-        driver.save_screenshot(screenshot_name)
-        print(f"[{user}] Скриншот сохранен: {screenshot_name}")
-
-    """Method get current url"""
     def get_current_url(self):
-        get_url = self.driver.current_url
-        print(f"Current url: {get_url}")
+        """Method get current url"""
+        get_url = self.page.url
+        logger.debug(f"Current url: {get_url}")
+        return get_url
 
-    """Method assert word"""
-    def assert_word(self, word, result):
-        value_word = word.text
-        assert value_word == result
-        print("Assert text good")
+    def assert_word(self, locator, result):
+        """Method assert word"""
+        expect(locator).to_have_text(result)
+        logger.debug("Assert text good")
 
-    """Method assert url"""
     def assert_url(self, result):
-        get_url = self.driver.current_url
-        assert get_url == result
-        print("Assert url good")
+        """Method assert url"""
+        expect(self.page).to_have_url(result)
+        logger.debug("Assert url good")
 
-    """Method for screenshot"""
     def get_screenshot(self):
+        """Method for screenshot"""
         now_date = datetime.datetime.now(datetime.UTC).strftime("%Y.%m.%d.%H.%M.%S")
         name_screenshot = f"screenshot{now_date}.png"
-        self.driver.save_screenshot("/home/sergeyt/SeleniumProject/screen/" + name_screenshot)
+        SCREEN_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "screen")
+        self.page.screenshot(path=os.path.join(SCREEN_DIR, name_screenshot))
+        logger.info(f"Screenshot saved: {name_screenshot}")
