@@ -7,7 +7,7 @@ load_dotenv()
 class Config:
     """Конфигурация проекта из переменных окружения"""
     # URLs
-    BASE_URL = os.getenv("BASE_URL")
+    BASE_URL = os.getenv("BASE_URL") #https://www.saucedemo.com/
     ABOUT_URL = os.getenv("ABOUT_URL")
 
     # Timeouts
