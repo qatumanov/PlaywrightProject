@@ -17,7 +17,7 @@ class PaymentPage(BasePage):
     # Getters
     def get_finish_button(self):
         return self.page.locator(PaymentLocators.FINISH_BUTTON)
-
+        
     def get_page_title(self):
         return self.page.locator(CommonLocators.PAGE_TITLE)
 
